@@ -5,6 +5,8 @@ export interface Settings {
   voiceURI: string
   speechRate: number
   effects: boolean
+  /** Quiet music on the main screens and in free play. */
+  music: boolean
 }
 
 export interface Profile {
@@ -17,9 +19,9 @@ const SETTINGS_KEY = 'word-nest:settings'
 const PROFILES_KEY = 'word-nest:profiles'
 const progressKey = (profileId: string) => `word-nest:progress:${profileId}`
 
-const defaults: Settings = { voiceURI: '', speechRate: 0.8, effects: true }
+const defaults: Settings = { voiceURI: '', speechRate: 0.8, effects: true, music: true }
 
-function read<T>(key: string, fallback: T): T {
+export function read<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key)
     return raw ? { ...fallback, ...JSON.parse(raw) } : fallback
@@ -28,7 +30,7 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-function write(key: string, value: unknown) {
+export function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {
@@ -101,6 +103,8 @@ export function removeProfile(id: string) {
   try {
     localStorage.removeItem(progressKey(id))
     localStorage.removeItem(practiceKey(id))
+    localStorage.removeItem(`word-nest:stickers:${id}`)
+    localStorage.removeItem(`word-nest:days:${id}`)
   } catch {
     // nothing to clean up
   }

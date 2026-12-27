@@ -10,7 +10,7 @@ export function GroupGrid({ tab }: { tab: TabName }) {
   const progress = loadProgress()
   const shown = groups.filter((g) => g.tab === tab)
   return (
-    <main className="groups">
+    <div className="groups">
       {shown.map((group, gi) => (
         <motion.section
           key={group.id}
@@ -37,7 +37,7 @@ export function GroupGrid({ tab }: { tab: TabName }) {
                 <motion.button
                   key={l.id}
                   type="button"
-                  className="letter-card"
+                  className={`letter-card ${progress[l.id] ? 'letter-card-done' : ''}`}
                   whileTap={{ scale: 0.93, y: 3 }}
                   onClick={() => go(`/lesson/${l.id}`)}
                   aria-label={l.kind === 'sound' ? `Letter ${l.label}${l.caption ? ` as in ${l.caption}` : ''}` : l.label}
@@ -51,6 +51,6 @@ export function GroupGrid({ tab }: { tab: TabName }) {
           </div>
         </motion.section>
       ))}
-    </main>
+    </div>
   )
 }

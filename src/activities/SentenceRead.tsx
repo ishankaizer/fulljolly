@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { trickyList, wordByText } from '../data/vocab'
 import type { Sentence } from '../data/course'
-import { pause, prompt, word } from '../lib/audio'
+import { pause, prompt, sentence as sentenceClip, word } from '../lib/audio'
 import { sentenceTokens } from '../lib/sentences'
 import { useVoice } from '../lib/useVoice'
 import { Footer, Icon, Picture, RoundButton, fit } from '../components/ui'
@@ -13,20 +13,11 @@ export function SentenceRead({ sentence, color, intro, onDone }: { sentence: Sen
   const tokens = sentenceTokens(sentence.text)
   const pics = sentence.pics.map((t) => wordByText(t)).filter(Boolean)
 
-  const readAloud = async () => {
-    for (let i = 0; i < tokens.length; i++) {
-      setActive(i)
-      if (!(await say(word(tokens[i].key), pause(120)))) return setActive(-1)
-    }
-    setActive(-1)
-  }
+  const readAloud = () => say(sentenceClip(sentence.text, setActive))
 
   useEffect(() => {
-    setActive(-1)
-    void (async () => {
-      if (intro) await say(prompt('sentence-read-intro'), pause(200))
-      await readAloud()
-    })()
+    if (intro) void say(prompt('sentence-read-intro'), pause(200), sentenceClip(sentence.text, setActive))
+    else void readAloud()
   }, [sentence.text])
 
   return (

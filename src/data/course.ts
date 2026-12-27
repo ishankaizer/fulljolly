@@ -155,10 +155,10 @@ export const groups: Group[] = [
     animals: ['🐬', '🦀'],
     goal: 'Two letters, one sound: sh, ch, th, ng and qu.',
     lessons: [
-      { ...sound('qu', w('queen', '👸')), words: ['quiz'] },
+      { ...sound('qu', w('queen', '👸🏽')), words: ['quiz'] },
       { ...sound('sh', w('ship', '🚢')), words: ['ship', 'shop', 'fish', 'dish', 'cash', 'wish'] },
       { ...sound('ch', w('chip', '🍟')), words: ['chip', 'chop', 'chat', 'chick', 'check', 'rich'] },
-      { ...sound('th', w('thumb', '👍')), words: ['bath', 'path', 'think', 'math'] },
+      { ...sound('th', w('thumb', '👍🏽')), words: ['bath', 'path', 'think', 'math'] },
       { ...sound('ng', w('ring', '💍')), words: ['ring', 'king', 'song', 'bang', 'sing'] },
     ],
   },
@@ -326,7 +326,7 @@ export const groups: Group[] = [
         id: 's-2',
         kind: 'sentences',
         label: 'S2',
-        icon: '👦',
+        icon: '👦🏽',
         caption: 'sentences',
         graphemes: [],
         sentences: [
@@ -461,6 +461,9 @@ export const sentenceWords = (text: string): string[] =>
     .split(/\s+/)
     .filter(Boolean)
     .map((t) => (t === 'I' ? 'I' : t.toLowerCase()))
+
+/** The name a sentence's recording is kept under, e.g. "the-cat-sat-on-a-mat". */
+export const sentenceSlug = (text: string): string => sentenceWords(text).join('-').toLowerCase().slice(0, 60)
 
 /** The tricky words taught on the way to a lesson. */
 export function trickyThrough(lessonId: string): Set<string> {

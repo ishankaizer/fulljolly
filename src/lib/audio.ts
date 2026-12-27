@@ -1,10 +1,16 @@
 import { Howl } from 'howler'
+import timings from '../audio/timings.json'
+import { sentenceSlug, sentenceWords } from '../data/course'
 import { promptLines } from '../data/prompts'
 import { soundKeyOf } from '../data/graphemes'
 import { userClipUrl } from './recordings'
+import { duck } from './music'
 import { loadSettings } from './settings'
+import { sfx } from './sfx'
 
-// Recorded audio lives in src/audio/{sounds,rimes,words,prompts}/<name>.mp3 (or .m4a/.wav/.ogg).
+export { sfx }
+
+// Recorded audio lives in src/audio/{sounds,rimes,words,prompts,sentences}/<name>.mp3 (or .m4a/.wav/.ogg).
 // Anything that has a recording plays the recording. Anything that doesn't falls back to the
 // device's built-in voice, so the app works before every sound has been recorded.
 const files = import.meta.glob('../audio/**/*.{mp3,m4a,wav,ogg}', {
@@ -38,6 +44,7 @@ export type Clip =
   | { kind: 'rime'; rime: string; say?: string }
   | { kind: 'word'; text: string }
   | { kind: 'prompt'; id: string; text: string }
+  | { kind: 'sentence'; text: string; onWord?: (index: number) => void }
   | { kind: 'pause'; ms: number }
 
 function clipKey(clip: Clip): string | undefined {
@@ -46,6 +53,7 @@ function clipKey(clip: Clip): string | undefined {
     case 'rime': return `rimes/${clip.rime}`
     case 'word': return `words/${clip.text.toLowerCase()}`
     case 'prompt': return `prompts/${clip.id}`
+    case 'sentence': return `sentences/${sentenceSlug(clip.text)}`
     default: return undefined
   }
 }
@@ -62,9 +70,30 @@ function fallbackText(clip: Clip): string {
     case 'rime': return clip.say ?? clip.rime
     case 'word': return clip.text
     case 'prompt': return clip.text
+    case 'sentence': return clip.text
     default: return ''
   }
 }
+
+// What was heard lately on this page, newest first, so a teacher can record over any of it (RecordDock).
+let recent: string[] = []
+const heardListeners = new Set<() => void>()
+export const recentlyHeard = () => recent
+export const onHeard = (fn: () => void) => {
+  heardListeners.add(fn)
+  return () => void heardListeners.delete(fn)
+}
+function noteHeard(clip: Clip) {
+  const key = clipKey(clip)
+  if (!key || recent[0] === key) return
+  recent = [key, ...recent.filter((k) => k !== key)].slice(0, 14)
+  heardListeners.forEach((fn) => fn())
+}
+if (typeof window !== 'undefined')
+  window.addEventListener('hashchange', () => {
+    recent = []
+    heardListeners.forEach((fn) => fn())
+  })
 
 export const hasRecording = (clip: Clip) => recordingFor(clip) !== undefined
 
@@ -80,10 +109,11 @@ export function stopAudio() {
   generation++
   current?.stop()
   current = undefined
+  duck(false)
   if ('speechSynthesis' in window) window.speechSynthesis.cancel()
 }
 
-function playFile(url: string, gen: number): Promise<void> {
+function playFile(url: string, gen: number, onPlay?: () => void): Promise<void> {
   return new Promise((resolve) => {
     let howl = howls.get(url)
     if (!howl) {
@@ -100,6 +130,7 @@ function playFile(url: string, gen: number): Promise<void> {
       resolve()
     }
     events.forEach((e) => h.on(e, done))
+    if (onPlay) h.once('play', onPlay)
     h.play()
   })
 }
@@ -150,12 +181,48 @@ function speak(text: string, gen: number, slow = false): Promise<void> {
   })
 }
 
+/**
+ * Read a sentence, lighting up each word as it is said. A sentence recorded by the teacher plays as it is. If the
+ * teacher has recorded any of its words, it is read word by word so their voice is heard. Otherwise the bundled reading.
+ */
+async function readSentence(text: string, gen: number, onWord?: (i: number) => void) {
+  const key = `sentences/${sentenceSlug(text)}`
+  const words = sentenceWords(text)
+  const teachers = userClipUrl(key)
+  const wordKeys = words.map((w) => `words/${w.toLowerCase()}`)
+  const byWord = !teachers && wordKeys.some((w) => userClipUrl(w))
+  const bundled = recordings.get(key)
+  const timers: number[] = []
+  try {
+    if (teachers || (bundled && !byWord)) {
+      const marks = !teachers ? (timings as Record<string, number[]>)[sentenceSlug(text)] : undefined
+      await playFile(teachers ?? bundled!, gen, () => {
+        const length = current?.duration() ?? 2
+        words.forEach((_, i) => timers.push(window.setTimeout(() => gen === generation && onWord?.(i), 1000 * (marks?.[i] ?? (length * i) / words.length))))
+      })
+      return
+    }
+    for (let i = 0; i < words.length && gen === generation; i++) {
+      onWord?.(i)
+      const clip: Clip = { kind: 'word', text: words[i] }
+      const url = recordingFor(clip)
+      if (url) await playFile(url, gen)
+      else await speak(words[i], gen)
+      if (gen === generation) await wait(110)
+    }
+  } finally {
+    timers.forEach((t) => window.clearTimeout(t))
+    onWord?.(-1)
+  }
+}
+
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 
 /** Play clips one after another. Resolves `false` if something else interrupted it. */
 export async function play(...clips: Clip[]): Promise<boolean> {
   stopAudio()
   const gen = generation
+  duck(true)
   // Chrome sometimes drops speech that starts in the same instant as a cancel().
   await wait(60)
   for (const clip of clips) {
@@ -164,10 +231,16 @@ export async function play(...clips: Clip[]): Promise<boolean> {
       await wait(clip.ms)
       continue
     }
+    noteHeard(clip)
+    if (clip.kind === 'sentence') {
+      await readSentence(clip.text, gen, clip.onWord)
+      continue
+    }
     const url = recordingFor(clip)
     if (url) await playFile(url, gen)
     else await speak(fallbackText(clip), gen, clip.kind === 'sound')
   }
+  if (gen === generation) duck(false)
   return gen === generation
 }
 
@@ -175,37 +248,5 @@ export const sound = (letter: string): Clip => ({ kind: 'sound', letter })
 export const word = (text: string): Clip => ({ kind: 'word', text })
 export const rime = (r: string, say?: string): Clip => ({ kind: 'rime', rime: r, say })
 export const prompt = (id: string): Clip => ({ kind: 'prompt', id, text: promptLines[id] ?? id })
+export const sentence = (text: string, onWord?: (index: number) => void): Clip => ({ kind: 'sentence', text, onWord })
 export const pause = (ms: number): Clip => ({ kind: 'pause', ms })
-
-/** Short sound effects, synthesised so there are no extra files to manage. */
-let ctx: AudioContext | undefined
-function tone(freqs: number[], step = 0.09, type: OscillatorType = 'sine', gain = 0.12) {
-  if (!loadSettings().effects) return
-  try {
-    ctx ??= new AudioContext()
-    const t0 = ctx.currentTime
-    freqs.forEach((f, i) => {
-      const osc = ctx!.createOscillator()
-      const g = ctx!.createGain()
-      osc.type = type
-      osc.frequency.value = f
-      const start = t0 + i * step
-      g.gain.setValueAtTime(0, start)
-      g.gain.linearRampToValueAtTime(gain, start + 0.015)
-      g.gain.exponentialRampToValueAtTime(0.001, start + step * 2.2)
-      osc.connect(g).connect(ctx!.destination)
-      osc.start(start)
-      osc.stop(start + step * 2.4)
-    })
-  } catch {
-    // Sound effects are a nice-to-have; never break a lesson over them.
-  }
-}
-
-export const sfx = {
-  tap: () => tone([660], 0.06, 'triangle', 0.08),
-  pop: () => tone([520, 880], 0.05, 'triangle', 0.1),
-  right: () => tone([523, 659, 784, 1047], 0.08),
-  tryAgain: () => tone([392, 330], 0.12, 'triangle', 0.08),
-  cheer: () => tone([523, 659, 784, 1047, 784, 1047, 1319], 0.09),
-}

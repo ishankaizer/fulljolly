@@ -2,8 +2,8 @@ import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import type { Sentence } from '../data/course'
 import { wordByText } from '../data/vocab'
-import { pause, prompt, sfx, word } from '../lib/audio'
-import { sentenceClips, sentenceTokens } from '../lib/sentences'
+import { pause, prompt, sfx, word, sentence as sentenceClip } from '../lib/audio'
+import { sentenceTokens } from '../lib/sentences'
 import { useVoice } from '../lib/useVoice'
 import { Confetti, Footer, Icon, Picture, RoundButton, fit, shuffle } from '../components/ui'
 
@@ -49,7 +49,7 @@ export function SentencePick({
     if (keyOf(o) === keyOf(sentence)) {
       setFound(true)
       sfx.right()
-      say(...sentenceClips(sentence.text))
+      say(sentenceClip(sentence.text))
     } else {
       setWrong((w) => [...w, keyOf(o)])
       sfx.tryAgain()
@@ -75,7 +75,7 @@ export function SentencePick({
             <motion.button
               key={keyOf(o)}
               type="button"
-              className={`match-card scene ${isRight ? 'match-right' : ''}`}
+              className={`match-card match-scene ${isRight ? 'match-right' : ''}`}
               style={isRight ? { borderColor: color } : undefined}
               onClick={() => pick(o)}
               whileTap={{ scale: 0.94 }}
@@ -93,7 +93,7 @@ export function SentencePick({
       </div>
       <Footer mood={found ? 'cheer' : wrong.length ? 'think' : talking ? 'talk' : 'idle'}>
         {!found && (
-          <RoundButton label="Read to me" onClick={() => say(...sentenceClips(sentence.text), pause(10))}>
+          <RoundButton label="Read to me" onClick={() => say(sentenceClip(sentence.text), pause(10))}>
             <span style={{ color }}>{Icon.speaker}</span>
           </RoundButton>
         )}

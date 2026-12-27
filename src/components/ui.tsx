@@ -64,6 +64,10 @@ export function StaticTile({ letter, size = 'lg' }: { letter: string; size?: 'md
   )
 }
 
+/** Just the drawing for a word, with no card behind it. */
+export const Drawing = ({ word, size }: { word: Word; size: number | string }) =>
+  word.art ? <Art id={word.art} size={size} /> : word.pic ? <Pic e={word.pic} size={size} /> : null
+
 /** The picture for a word: an illustration from the bundled set, hand-drawn art, or (last resort) the word itself on a card. */
 export function Picture({ word, size = 160, caption = false }: { word: Word; size?: number; caption?: boolean }) {
   return (
@@ -181,6 +185,56 @@ export const Icon = {
       <path d="M14 7.5V22" />
     </svg>
   ),
+  music: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...stroke}>
+      <path d="M9 17.5V6l10-2v11.5" />
+      <circle cx="6.5" cy="17.5" r="2.6" fill="currentColor" fillOpacity=".25" />
+      <circle cx="16.500" cy="15.500" r="2.6" fill="currentColor" fillOpacity=".25" />
+    </svg>
+  ),
+  musicOff: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...stroke}>
+      <path d="M9 17.5V9M9 6l10-2v11.500M4 4l16 16" />
+      <circle cx="6.5" cy="17.5" r="2.6" />
+    </svg>
+  ),
+  sticker: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...stroke}>
+      <path d="M12 3.500h5a3.500 3.500 0 013.500 3.500v5l-8.500 8.500H7A3.500 3.500 0 013.500 17V7A3.500 3.500 0 017 3.500z" fill="currentColor" fillOpacity=".18" />
+      <path d="M20.500 12H16a4 4 0 00-4 4v4.500" />
+    </svg>
+  ),
+  sun: (
+    <svg viewBox="0 0 24 24" width="22" height="22" {...stroke}>
+      <circle cx="12" cy="12" r="4.500" fill="currentColor" />
+      <path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400" />
+    </svg>
+  ),
+  medal: (
+    <svg viewBox="0 0 48 48" width="48" height="48">
+      <path d="M14 4h8l6 16h-8zM34 4h-8l-6 16h8z" fill="#e8483f" />
+      <circle cx="24" cy="30" r="14" fill="#ffc93c" stroke="#dfa200" strokeWidth="2.500" />
+      <path d="M24 21.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900-4.300-4.100 5.900-.8z" fill="#fff" />
+    </svg>
+  ),
+  print: (
+    <svg viewBox="0 0 24 24" width="22" height="22" {...stroke}>
+      <path d="M7 9V3.500h10V9M7 17H4.500V9h15v8H17" />
+      <path d="M7 14h10v6.500H7z" fill="currentColor" fillOpacity=".18" />
+    </svg>
+  ),
+  pause: (
+    <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+      <rect x="6" y="5" width="4.500" height="14" rx="1.500" />
+      <rect x="13.500" y="5" width="4.500" height="14" rx="1.500" />
+    </svg>
+  ),
+  mic: (
+    <svg viewBox="0 0 24 24" width="24" height="24" {...stroke}>
+      <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fillOpacity=".25" />
+      <path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3" />
+    </svg>
+  ),
   lock: (
     <svg viewBox="0 0 24 24" width="24" height="24" {...stroke}>
       <rect x="5" y="10.5" width="14" height="10" rx="3" fill="currentColor" fillOpacity=".18" />
@@ -246,6 +300,11 @@ export const Icon = {
   book: (
     <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5v13" />
+    </svg>
+  ),
+  pencil: (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z" />
     </svg>
   ),
   back: (

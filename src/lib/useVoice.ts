@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { play, stopAudio, type Clip } from './audio'
 
-/** Plays clips and reports whether Pip should be talking. Stops talking when the screen closes. */
+/**
+ * Plays clips and reports whether Pip should be talking. Stops talking when the screen closes.
+ * `say` answers false when something else interrupted it, so a game must never wait for `true` to move on: a child
+ * tapping the speaker at the wrong moment would leave it stuck. Check `alive` (is the screen still open?) instead.
+ */
 export function useVoice() {
   const [talking, setTalking] = useState(false)
   const alive = useRef(true)
@@ -21,5 +25,5 @@ export function useVoice() {
     return finished && alive.current
   }, [])
 
-  return { talking, say }
+  return { talking, say, alive }
 }

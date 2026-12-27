@@ -186,7 +186,7 @@ export async function importRecordings(file: File): Promise<number> {
   if (parsed.app !== 'word-nest' || !Array.isArray(parsed.clips)) throw new Error('Not a Word Nest backup')
   let count = 0
   for (const clip of parsed.clips) {
-    if (!/^(sounds|rimes|words|prompts)\/[\w-]+$/.test(clip.key)) continue
+    if (!/^(sounds|rimes|words|prompts|sentences)\/[\w-]+$/.test(clip.key)) continue
     const bytes = Uint8Array.from(atob(clip.data), (c) => c.charCodeAt(0))
     await saveRecording(clip.key, new Blob([bytes], { type: 'audio/wav' }))
     count++

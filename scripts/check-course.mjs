@@ -91,6 +91,36 @@ for (const page of C.alphabet ?? []) {
 }
 if ((C.alphabet ?? []).map((p) => p.letter).join('') !== 'abcdefghijklmnopqrstuvwxyz') bad('alphabet pages must run a to z')
 
+// 4c. family lines and stories only use words the child can read by then
+const letters = new Set('abcdefghijklmnopqrstuvwxyz')
+const every = C.knownThrough(C.pathway.at(-1))
+const readable = (where, text, known) => {
+  for (const t of C.sentenceWords(text)) {
+    if (C.trickyList.includes(t)) continue
+    const word = C.wordByText(t)
+    if (!word) bad(`${where}: "${t}" in "${text}" is not in the vocabulary`)
+    else for (const part of C.partsOf(word)) if (!known.has(part)) bad(`${where}: "${t}" in "${text}" uses "${part}" before it is taught`)
+  }
+}
+for (const u of C.units) for (const f of u.families) {
+  readable(`family ${f.rime}`, f.line, letters)
+  if (!C.sentenceWords(f.line).some((t) => f.words.some((w) => w.text === t))) bad(`family ${f.rime}: its line has none of its words`)
+}
+for (const b of C.books) for (const p of b.pages) readable(`story ${b.id}`, p.sentence, b.shelf === 'vowels' ? letters : every)
+
+// 4d. tests make ten fair questions every time, and everything that is spoken has its own recording name
+for (const q of C.quizzes) for (let i = 0; i < 25; i++) {
+  const qs = q.make()
+  if (qs.length !== 10) bad(`${q.id}: made ${qs.length} questions`)
+  for (const x of qs) {
+    const names = x.choices.map((c) => c.word?.text ?? c.text)
+    if (names.length !== 3 || new Set(names).size !== 3 || !names.every(Boolean) || x.answer < 0) bad(`${q.id}: unfair choices ${names.join(', ')}`)
+    if (!C.promptLines[x.ask]) bad(`${q.id}: no line for ${x.ask}`)
+  }
+}
+const keys = C.recordItems.map((r) => r.key)
+if (new Set(keys).size !== keys.length) bad('two recordings share one name')
+
 // 5. pathway holds every lesson exactly once
 const seen = new Set()
 for (const id of C.pathway) {
@@ -105,8 +135,9 @@ console.log(
 )
 console.log(`${C.allWords.length} words in the vocabulary · ${sentenceCount} sentences · ${C.pathway.length} steps on the pathway`)
 if (problems.length) {
+  const unique = [...new Set(problems)]
   console.error(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}:`)
-  for (const p of problems) console.error(' - ' + p)
+  for (const p of unique) console.error(' - ' + p)
   process.exit(1)
 }
 console.log('Course check passed.')

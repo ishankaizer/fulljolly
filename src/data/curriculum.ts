@@ -21,6 +21,8 @@ export interface Word {
 export interface Family {
   /** The shared ending, e.g. "at". */
   rime: string
+  /** A little story line made from the family, read at the end of its lesson. */
+  line: string
   words: Word[]
   fromMama?: boolean
   /**
@@ -44,6 +46,7 @@ export const units: VowelUnit[] = [
     families: [
       {
         rime: 'at',
+        line: 'The cat sat on a mat.',
         fromMama: true,
         words: [
           { text: 'bat', pic: '🦇' },
@@ -53,43 +56,47 @@ export const units: VowelUnit[] = [
           { text: 'mat', art: 'mat' },
           { text: 'pat', art: 'pat' },
           { text: 'rat', pic: '🐀' },
-          { text: 'sat', pic: '🪑' },
-          { text: 'vat', pic: '🛢️' },
+          { text: 'sat', art: 'sat' },
+          { text: 'vat', art: 'vat' },
         ],
       },
       {
         rime: 'am',
+        line: 'The ram has jam.',
         fromMama: true,
         words: [
           { text: 'ham', pic: '🍖' },
-          { text: 'jam', pic: '🍓' },
-          { text: 'mam', pic: '👩' },
+          { text: 'jam', art: 'jam' },
+          { text: 'mam', pic: '👩🏽' },
           { text: 'ram', pic: '🐏' },
           { text: 'yam', pic: '🍠' },
         ],
       },
       {
         rime: 'an',
+        line: 'The man has a van.',
         words: [
           { text: 'can', pic: '🥫' },
           { text: 'fan', art: 'fan' },
-          { text: 'man', pic: '🧔' },
+          { text: 'man', pic: '🧔🏽' },
           { text: 'pan', pic: '🍳' },
-          { text: 'ran', pic: '🏃' },
+          { text: 'ran', pic: '🏃🏽' },
           { text: 'van', pic: '🚐' },
         ],
       },
       {
         rime: 'ap',
+        line: 'The cap is on the tap.',
         words: [
           { text: 'cap', pic: '🧢' },
           { text: 'map', pic: '🗺️' },
           { text: 'nap', pic: '😴' },
-          { text: 'tap', pic: '🚰' },
+          { text: 'tap', art: 'tap' },
         ],
       },
       {
         rime: 'ad',
+        line: 'Dad is not mad.',
         words: [
           { text: 'dad', pic: '👨‍👧' },
           { text: 'sad', pic: '😢' },
@@ -99,11 +106,12 @@ export const units: VowelUnit[] = [
       },
       {
         rime: 'ag',
+        line: 'The bag has a tag.',
         say: 'agg',
         words: [
           { text: 'bag', pic: '👜' },
           { text: 'tag', pic: '🏷️' },
-          { text: 'wag', pic: '🐕' },
+          { text: 'wag', art: 'wag' },
         ],
       },
     ],
@@ -114,39 +122,43 @@ export const units: VowelUnit[] = [
     families: [
       {
         rime: 'et',
+        line: 'The pet is in the net.',
         say: 'ett',
         words: [
           { text: 'jet', pic: '✈️' },
           { text: 'net', pic: '🥅' },
           { text: 'pet', pic: '🐹' },
-          { text: 'vet', pic: '🩺' },
+          { text: 'vet', pic: '👩🏽‍⚕️' },
           { text: 'wet', pic: '💧' },
         ],
       },
       {
         rime: 'en',
+        line: 'The hen has a pen.',
         words: [
           { text: 'hen', pic: '🐔' },
           { text: 'pen', pic: '🖊️' },
           { text: 'ten', pic: '🔟' },
-          { text: 'men', pic: '👬' },
+          { text: 'men', art: 'men' },
         ],
       },
       {
         rime: 'ed',
+        line: 'The bed is red.',
         words: [
           { text: 'bed', pic: '🛏️' },
           { text: 'red', pic: '🔴' },
-          { text: 'fed', pic: '🍼' },
+          { text: 'fed', art: 'fed' },
         ],
       },
       {
         rime: 'eg',
+        line: 'The peg is on the leg.',
         say: 'egg',
         words: [
-          { text: 'leg', pic: '🦵' },
-          { text: 'peg', pic: '🧷' },
-          { text: 'beg', pic: '🙏' },
+          { text: 'leg', pic: '🦵🏽' },
+          { text: 'peg', art: 'peg' },
+          { text: 'beg', art: 'beg' },
         ],
       },
     ],
@@ -157,14 +169,16 @@ export const units: VowelUnit[] = [
     families: [
       {
         rime: 'it',
+        line: 'The kit can fit.',
         words: [
           { text: 'kit', pic: '🧰' },
           { text: 'hit', pic: '🏏' },
-          { text: 'fit', pic: '💪' },
+          { text: 'fit', pic: '🏋🏽' },
         ],
       },
       {
         rime: 'in',
+        line: 'The pin is in the bin.',
         words: [
           { text: 'bin', pic: '🗑️' },
           { text: 'pin', pic: '📌' },
@@ -174,21 +188,23 @@ export const units: VowelUnit[] = [
       },
       {
         rime: 'ip',
+        line: 'The zip is on the lip!',
         say: 'ipp',
         words: [
           { text: 'lip', pic: '👄' },
-          { text: 'zip', pic: '🤐' },
+          { text: 'zip', art: 'zip' },
           { text: 'sip', pic: '🥤' },
         ],
       },
       {
         rime: 'ig',
+        line: 'The big pig can dig.',
         say: 'igg',
         words: [
           { text: 'pig', pic: '🐷' },
-          { text: 'dig', pic: '⛏️' },
+          { text: 'dig', art: 'dig' },
           { text: 'fig', art: 'fig' },
-          { text: 'big', pic: '🐋' },
+          { text: 'big', art: 'big' },
         ],
       },
     ],
@@ -199,6 +215,7 @@ export const units: VowelUnit[] = [
     families: [
       {
         rime: 'ot',
+        line: 'The pot is hot.',
         say: 'ott',
         words: [
           { text: 'cot', art: 'cot' },
@@ -209,16 +226,18 @@ export const units: VowelUnit[] = [
       },
       {
         rime: 'op',
+        line: 'The mop can hop.',
         say: 'opp',
         words: [
           { text: 'hop', pic: '🐇' },
-          { text: 'mop', pic: '🧹' },
-          { text: 'top', pic: '🔝' },
+          { text: 'mop', art: 'mop' },
+          { text: 'top', art: 'top' },
           { text: 'pop', pic: '🎈' },
         ],
       },
       {
         rime: 'og',
+        line: 'The dog sat on a log.',
         say: 'ogg',
         words: [
           { text: 'dog', pic: '🐶' },
@@ -235,6 +254,7 @@ export const units: VowelUnit[] = [
     families: [
       {
         rime: 'ut',
+        line: 'The nut is in the hut.',
         say: 'utt',
         words: [
           { text: 'cut', pic: '✂️' },
@@ -244,14 +264,16 @@ export const units: VowelUnit[] = [
       },
       {
         rime: 'un',
+        line: 'It is fun in the sun.',
         words: [
-          { text: 'bun', pic: '🍞' },
+          { text: 'bun', art: 'bun' },
           { text: 'sun', pic: '☀️' },
           { text: 'fun', pic: '🎉' },
         ],
       },
       {
         rime: 'ug',
+        line: 'The bug is in the mug.',
         say: 'ugg',
         words: [
           { text: 'bug', pic: '🐛' },
@@ -262,10 +284,11 @@ export const units: VowelUnit[] = [
       },
       {
         rime: 'um',
+        line: 'I hum and hum.',
         words: [
-          { text: 'gum', pic: '🍬' },
+          { text: 'gum', art: 'gum' },
           { text: 'hum', pic: '🎶' },
-          { text: 'sum', pic: '➕' },
+          { text: 'sum', art: 'sum' },
         ],
       },
     ],
@@ -286,7 +309,7 @@ export const vowelSwaps: SwapFrame[] = [
   { first: 'c', last: 't', words: [{ text: 'cat', pic: '🐱' }, { text: 'cot', art: 'cot' }, { text: 'cut', pic: '✂️' }] },
   { first: 'h', last: 't', words: [{ text: 'hat', pic: '🎩' }, { text: 'hit', pic: '🏏' }, { text: 'hot', pic: '🔥' }, { text: 'hut', pic: '🛖' }] },
   { first: 'p', last: 'n', words: [{ text: 'pan', pic: '🍳' }, { text: 'pen', pic: '🖊️' }, { text: 'pin', pic: '📌' }] },
-  { first: 'b', last: 'g', words: [{ text: 'bag', pic: '👜' }, { text: 'big', pic: '🐋' }, { text: 'bug', pic: '🐛' }] },
+  { first: 'b', last: 'g', words: [{ text: 'bag', pic: '👜' }, { text: 'big', art: 'big' }, { text: 'bug', pic: '🐛' }] },
   { first: 'p', last: 't', words: [{ text: 'pat', art: 'pat' }, { text: 'pet', pic: '🐹' }, { text: 'pot', pic: '🍲' }] },
   { first: 'b', last: 'd', words: [{ text: 'bed', pic: '🛏️' }, { text: 'bud', pic: '🌱' }] },
 ]

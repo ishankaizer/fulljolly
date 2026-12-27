@@ -1,84 +1,95 @@
 import { motion } from 'framer-motion'
-import { useEffect } from 'react'
+import { useState } from 'react'
+import { findAlphabetPage } from '../data/alphabet'
 import { familyId, units, type Vowel } from '../data/curriculum'
-import { pause, sound, word } from '../lib/audio'
-import { Pic } from '../components/Pic'
+import { sentence } from '../lib/audio'
+import { sentenceTokens } from '../lib/sentences'
+import { getReturnTo } from '../lib/teacher'
 import { go } from '../lib/router'
 import { loadProgress } from '../lib/settings'
 import { useVoice } from '../lib/useVoice'
-import { Pip } from '../components/Pip'
-import { Icon, Picture, RoundButton, Stars, StaticTile, hasPicture, vowelColor } from '../components/ui'
+import { MeetLetter, WordWall, WriteLetter } from '../components/LetterWork'
+import { Drawing, Icon, RoundButton, Stars, hasPicture, vowelColor } from '../components/ui'
 
-/** One vowel: hear its sound with a keyword (a… apple), then pick a word family. */
+/** One vowel, on the same pattern as a letter page: its sound, tracing, its word families, a story line for each, a test. */
 export function VowelScreen({ vowel }: { vowel: Vowel }) {
   const unit = units.find((u) => u.vowel === vowel)!
   const color = vowelColor[vowel]
   const progress = loadProgress()
-  const { talking, say } = useVoice()
-  const hear = () => say(sound(vowel), pause(300), sound(vowel), pause(300), word(unit.keyword.text))
-
-  useEffect(() => {
-    hear()
-  }, [vowel])
+  const { say } = useVoice()
+  const [reading, setReading] = useState<{ line: string; at: number }>({ line: '', at: -1 })
+  const read = async (line: string) => {
+    setReading({ line, at: -1 })
+    const finished = await say(sentence(line, (at) => setReading({ line, at })))
+    if (finished) setReading({ line: '', at: -1 })
+  }
 
   return (
-    <div className="screen vowel" style={{ ['--accent' as string]: color }}>
+    <div className="screen abc-page" style={{ ['--accent' as string]: color }}>
       <header className="lesson-top">
-        <RoundButton label="Back to the map" onClick={() => go('/words')}>
+        <RoundButton label="Back to words" onClick={() => go(getReturnTo() || '/words')}>
           <span style={{ color }}>{Icon.back}</span>
         </RoundButton>
+        <nav className="abc-nav" aria-label="Other vowels">
+          {units
+            .filter((u) => u.vowel !== vowel)
+            .map((u) => (
+              <button key={u.vowel} type="button" className="abc-turn" style={{ ['--accent' as string]: vowelColor[u.vowel] }} onClick={() => go(`/vowel/${u.vowel}`)} aria-label={`Vowel ${u.vowel}`}>
+                {u.vowel}
+              </button>
+            ))}
+        </nav>
       </header>
 
-      <section className="vowel-hero">
-        <motion.button
-          type="button"
-          className="vowel-big"
-          style={{ background: color }}
-          initial={{ scale: 0.4, rotate: -12 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 11 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={hear}
-          aria-label={`Hear ${vowel}`}
-        >
-          {vowel}
-          <span className="vowel-keyword">{unit.keyword.pic && <Pic e={unit.keyword.pic} size={72} />}</span>
-        </motion.button>
-        <Pip mood={talking ? 'talk' : 'idle'} size={110} />
-      </section>
-
-      <main className="families">
-        {unit.families.map((f, i) => {
-          const id = familyId(vowel, f.rime)
-          return (
-            <motion.button
-              key={f.rime}
-              type="button"
-              className="family-tile"
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.1 + i * 0.06, type: 'spring', stiffness: 220, damping: 18 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => go(`/lesson/${id}`)}
-              aria-label={`the ${f.rime} family`}
-            >
-              <span className="family-tile-rime">
-                {f.rime.split('').map((l, j) => (
-                  <StaticTile key={j} letter={l} size="md" />
-                ))}
-              </span>
-              <span className="family-tile-pics">
-                {f.words
-                  .filter(hasPicture)
-                  .slice(0, 4)
-                  .map((w) => (
-                    <Picture key={w.text} word={w} size={46} />
+      <main className="abc-stack">
+        <MeetLetter letter={vowel} keyword={unit.keyword.text} />
+        <WriteLetter letter={vowel} color={color} progressId={`vowel-${vowel}`} />
+        <section className="abc-panel">
+          <h2>Word families</h2>
+          <div className="families">
+            {unit.families.map((f) => {
+              const id = familyId(vowel, f.rime)
+              return (
+                <motion.button key={f.rime} type="button" className="family-tile" whileTap={{ scale: 0.95, y: 3 }} onClick={() => go(`/lesson/${id}`)} aria-label={`the ${f.rime} family`}>
+                  <span className="family-tile-rime">{f.rime}</span>
+                  <span className="family-tile-pics">
+                    {f.words
+                      .filter(hasPicture)
+                      .slice(0, 3)
+                      .map((w) => (
+                        <Drawing key={w.text} word={w} size={44} />
+                      ))}
+                  </span>
+                  <Stars count={progress[id] ?? 0} size={18} />
+                </motion.button>
+              )
+            })}
+          </div>
+        </section>
+        <section className="abc-panel">
+          <h2>Read a line</h2>
+          <div className="line-list">
+            {unit.families.map((f) => (
+              <button key={f.line} type="button" className="line-row" onClick={() => read(f.line)} aria-label={f.line}>
+                <span className="line-play">{Icon.speaker}</span>
+                <span>
+                  {sentenceTokens(f.line).map((t, i) => (
+                    <span key={i} className={reading.line === f.line && reading.at === i ? 'word-lit' : ''}>
+                      {t.shown}
+                      {t.punct}{' '}
+                    </span>
                   ))}
-              </span>
-              <Stars count={progress[id] ?? 0} size={20} />
-            </motion.button>
-          )
-        })}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <WordWall letter={vowel} words={findAlphabetPage(vowel)!.words} />
+        <motion.button type="button" className="quiz-card vowel-test" whileTap={{ scale: 0.96, y: 3 }} onClick={() => go(`/quiz/quiz-${vowel}`)}>
+          <span className="quiz-medal">{Icon.medal}</span>
+          <span className="quiz-name">Show what you know</span>
+          <Stars count={progress[`quiz-${vowel}`] ?? 0} size={20} />
+        </motion.button>
       </main>
     </div>
   )

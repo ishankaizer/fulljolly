@@ -78,7 +78,7 @@ export function syncPublished(): Promise<number> {
     const manifest = await fetchManifest()
     if (!manifest) return 0
     const entries = Object.entries(manifest.clips)
-    const order = (k: string) => ['sounds', 'rimes', 'prompts', 'words'].indexOf(k.split('/')[0])
+    const order = (k: string) => ['sounds', 'rimes', 'prompts', 'words', 'sentences'].indexOf(k.split('/')[0])
     const todo = entries.filter(([key, c]) => publishedVersionOf(key) !== c.uploadedAt).sort((a, b) => order(a[0]) - order(b[0]))
     let got = 0
     let next = 0

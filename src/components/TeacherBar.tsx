@@ -8,7 +8,7 @@ import { Icon } from './ui'
 export function TeacherBar({ route }: { route: string }) {
   const [copied, setCopied] = useState(false)
   const clean = route.replace(/^\//, '')
-  const onDesk = ['teacher', 'studio', 'plan', 'grown-ups'].includes(clean.split('/')[0])
+  const onDesk = ['teacher', 'studio', 'plan', 'print', 'grown-ups'].includes(clean.split('/')[0])
   const shareable = clean !== '' && !onDesk
 
   const share = () => {

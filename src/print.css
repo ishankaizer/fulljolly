@@ -1,0 +1,70 @@
+/* Worksheets, test papers and certificates: A4 on screen and on paper. */
+
+.print-page { align-items: center; gap: 18px; }
+.print-page .lesson-top { width: min(210mm, 100%); justify-content: space-between; }
+.print-page .lesson-top::after { display: none; }
+.sheets { display: flex; flex-direction: column; gap: 18px; }
+.sheet {
+  width: 210mm;
+  min-height: 296mm;
+  padding: 12mm 16mm;
+  background: #fff;
+  color: #1c2b4f;
+  box-shadow: 0 6px 0 rgba(28, 43, 79, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+.sheet > * { flex-shrink: 0; }
+.sheet header { display: flex; align-items: center; gap: 6mm; }
+.sheet header img { height: 15mm; max-width: 30mm; object-fit: contain; }
+.sheet h1 { flex: 1; font-size: 26pt; text-align: center; }
+.sheet-name { display: flex; gap: 10mm; margin: 0; font-size: 13pt; }
+.sheet-name span { flex: 1; border-bottom: 1.5px solid #1c2b4f; padding-bottom: 1mm; }
+.sheet-name span:first-child { flex: 2; }
+.sheet-do { margin: 2mm 0 0; font-size: 14pt; font-weight: 600; }
+.trace-line { width: 100%; display: block; flex: none; }
+.sheet-pics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+.sheet-pics figure { margin: 0; text-align: center; }
+.sheet-pics span { display: block; height: 25mm; }
+.sheet-pics span > *, .sheet-match span > * { height: 100%; width: 100%; object-fit: contain; }
+.sheet-pics figcaption { font-family: var(--read); font-size: 22pt; font-weight: 700; }
+.sheet-match { display: grid; gap: 3mm; }
+.sheet-match div { display: grid; grid-template-columns: 34mm 4mm 1fr 34mm; align-items: center; justify-items: start; }
+.sheet-match b { font-family: var(--read); font-size: 26pt; }
+.sheet-match i { width: 3.4mm; height: 3.4mm; border-radius: 50%; background: #1c2b4f; }
+.sheet-match i + i { justify-self: end; margin-right: 5mm; }
+.sheet-match span { height: 18mm; width: 30mm; }
+.test { margin: 0; padding-left: 8mm; display: flex; flex-direction: column; gap: 2mm; font-size: 12pt; }
+.test li { border-bottom: 1px dashed #a9c6e0; padding-bottom: 2mm; }
+.test li::marker { font-weight: 700; }
+.test-ask { display: block; font-weight: 600; }
+.test-show, .test-choices { display: inline-flex; align-items: center; vertical-align: middle; height: 13.5mm; }
+.test-show { width: 32%; gap: 3mm; }
+.test-show-long { width: 48%; }
+.test-choices { width: 66%; justify-content: space-around; }
+.test-show-long + .test-choices { width: 50%; }
+.test b { font-family: var(--read); font-size: 21pt; line-height: 1; }
+.test-show-long b { font-size: 15pt; }
+.test-choices i { font-style: normal; display: inline-flex; align-items: center; gap: 1.5mm; }
+.test-pic { width: 12.5mm; height: 12.5mm; display: inline-block; }
+.test-pic > * { width: 100%; height: 100%; display: block; }
+.test-score { margin: auto 0 0; text-align: right; font-size: 15pt; font-weight: 600; }
+.test-key { font-size: 15pt; line-height: 1.9; }
+.certificate { align-items: center; justify-content: space-evenly; text-align: center; border: 5mm solid #ffc93c; outline: 2mm solid #ff6b5e; outline-offset: -9mm; padding: 22mm; }
+.certificate > img { height: 40mm; }
+.certificate h1 { flex: none; font-size: 50pt; color: #e8483f; }
+.certificate h2 { font-size: 44pt; border-bottom: 2px solid #1c2b4f; padding: 0 14mm 2mm; }
+.certificate p { font-size: 18pt; margin: 0; }
+.certificate .sheet-name { align-self: stretch; margin-top: 10mm; text-align: left; }
+.certificate .certificate-circle { height: 20mm; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  .no-print, .teacher-bar, .hills, .dock-btn { display: none !important; }
+  html, body, #root { height: auto; background: #fff; }
+  .screen.print-page { display: block; padding: 0; min-height: 0; overflow: visible; }
+  .sheets { display: block; zoom: 1 !important; }
+  .sheet { width: 210mm; height: 296mm; min-height: 0; box-shadow: none; break-after: page; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet:last-child { break-after: auto; }
+}

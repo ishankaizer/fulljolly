@@ -21,7 +21,7 @@ const PREFIX = 'voice/'
 /** Where a recording is kept, e.g. "voice/sounds/sh.wav". */
 export const pathFor = (key: string) => `${PREFIX}${key}.wav`
 /** Keys look like "sounds/sh", "rimes/at", "words/cat", "prompts/well-done". */
-export const KEY_RE = /^(sounds|rimes|words|prompts)\/[A-Za-z0-9_-]{1,60}$/
+export const KEY_RE = /^(sounds|rimes|words|prompts|sentences)\/[A-Za-z0-9_-]{1,60}$/
 export const MAX_BYTES = 3 * 1024 * 1024
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>

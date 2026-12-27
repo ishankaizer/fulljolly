@@ -1,6 +1,6 @@
 # Sharing recordings with every tablet
 
-Recordings made in the **Sound library** (grown-ups page → "Open the recording studio") are kept on the tablet they
+Recordings made in the **Sound library** (teacher desk, Sounds and voice) or with the microphone button on a lesson are kept on the tablet they
 were made on. **Share** uploads them to the app's voice library, and every tablet downloads them automatically the
 next time it opens the app online. Re-recording a sound and sharing again replaces it everywhere.
 

@@ -1,54 +1,59 @@
 import { motion } from 'framer-motion'
-import { games, SWAP_ID } from '../data/games'
+import { useMemo } from 'react'
+import { games, type Game } from '../data/games'
 import { go } from '../lib/router'
 import { loadProgress } from '../lib/settings'
-import { Stars, StaticTile } from '../components/ui'
+import { Stars } from '../components/ui'
 import { Pic } from '../components/Pic'
 import { TabShell } from '../components/TabShell'
 
-/** Games tab: practice games that never run out, using every word the child can sound out. */
+/** Games tab, at the fair: free-play games first, then practice games that never run out. */
 export function GamesTab() {
+  const surprise = useMemo(() => games[Math.floor(Math.random() * games.length)], [])
   return (
-    <TabShell tab="games" title="Games">
-      <GameBanners />
+    <TabShell
+      tab="games"
+      title="Games"
+      line="Welcome to the fair! What shall we play?"
+      hello="tab-games"
+      action={{ face: 'Surprise', label: 'Pick a game for me', onClick: () => go(`/${surprise.route}`) }}
+    >
+      <main>
+        <GameGrid title="At the fair" group="play" />
+        <GameGrid title="Word games" group="practice" />
+      </main>
     </TabShell>
   )
 }
 
-function GameBanners() {
+function GameGrid({ title, group }: { title: string; group: Game['group'] }) {
   const progress = loadProgress()
   return (
-    <main className="banners">
-      {games.map((g, i) => (
-        <motion.button
-          key={g.id}
-          type="button"
-          className="banner"
-          style={{ ['--accent' as string]: g.color }}
-          initial={{ y: 40, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.05 + i * 0.07, type: 'spring', stiffness: 220, damping: 18 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={() => go(`/lesson/${g.id}`)}
-          aria-label={g.label}
-        >
-          {g.id === SWAP_ID ? (
-            <span className="swap-demo">
-              <StaticTile letter="c" size="md" />
-              <span className="swap-q">?</span>
-              <StaticTile letter="t" size="md" />
-            </span>
-          ) : (
-            <span className="banner-tile game-tile">
-              <Pic e={g.pic} size={52} />
-            </span>
-          )}
-          <span className="banner-label">{g.label}</span>
-          <span className="banner-info">
-            <Stars count={progress[g.id] ?? 0} size={22} />
-          </span>
-        </motion.button>
-      ))}
-    </main>
+    <section className="block">
+      <h2 className="block-title">{title}</h2>
+      <div className={`game-grid game-grid-${group}`}>
+        {games
+          .filter((g) => g.group === group)
+          .map((g, i) => (
+            <motion.button
+              key={g.id}
+              type="button"
+              className="game-card"
+              style={{ ['--accent' as string]: g.color }}
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.04 + i * 0.05, type: 'spring', stiffness: 260, damping: 16 }}
+              whileTap={{ scale: 0.94, y: 5 }}
+              onClick={() => go(`/${g.route}`)}
+            >
+              <span className="game-card-pic">
+                <Pic e={g.pics[0]} size="100%" />
+              </span>
+              <span className="game-card-name">{g.label}</span>
+              <Stars count={progress[g.id] ?? 0} size={18} />
+            </motion.button>
+          ))}
+      </div>
+    </section>
   )
 }

@@ -6,6 +6,7 @@ import {
   findLesson,
   lessonWords,
   pathway,
+  sentenceWords,
   soundLessons,
   SWAP,
   traceLetters,
@@ -16,8 +17,8 @@ import {
 import { games, isGameId } from '../data/games'
 import { letterHint } from '../data/recordingList'
 import { allWords, trickyList, wordByText } from '../data/vocab'
-import { prompt, sfx, sound, word as wordClip } from '../lib/audio'
-import { recordPractice, saveStars } from '../lib/settings'
+import { sound } from '../lib/audio'
+import { recordPractice } from '../lib/settings'
 import { useVoice } from '../lib/useVoice'
 import { MeetFamily } from '../activities/MeetFamily'
 import { BlendSlide } from '../activities/BlendSlide'
@@ -35,8 +36,8 @@ import { PickLetter } from '../activities/PickLetter'
 import { BuildWord } from '../activities/BuildWord'
 import { MatchPicture } from '../activities/MatchPicture'
 import { VowelSwap } from '../activities/VowelSwap'
-import { Pip } from '../components/Pip'
-import { Confetti, Icon, Picture, RoundButton, Stars, WordText, fit, hasPicture, shuffle, vowelColor } from '../components/ui'
+import { Icon, Picture, RoundButton, fit, hasPicture, shuffle, vowelColor } from '../components/ui'
+import { WellDone } from '../components/WellDone'
 import { go } from '../lib/router'
 import { getReturnTo } from '../lib/teacher'
 
@@ -93,6 +94,10 @@ function familySteps(unit: VowelUnit, family: Family): Step[] {
         ),
       }),
     )
+  // The words come together in one line of a story: read it, then build it.
+  const line: Sentence = { text: family.line, pics: sentenceWords(family.line).filter((t) => hasPicture(wordByText(t) ?? { text: t })).slice(0, 3) }
+  steps.push({ key: `read-${line.text}`, render: (next) => <SentenceRead sentence={line} color={vowelColor[unit.vowel]} intro onDone={() => next()} /> })
+  steps.push({ key: `make-${line.text}`, render: (next) => <SentenceBuild sentence={line} color={vowelColor[unit.vowel]} intro onDone={next} /> })
   return steps
 }
 
@@ -334,7 +339,6 @@ export function Lesson({ id }: { id: string }) {
 
   useEffect(() => {
     if (!finished) return
-    saveStars(id, starsFor(mistakes))
     recordPractice(missed, results.filter((r) => !r.missed).map((r) => r.subject))
   }, [finished])
 
@@ -370,11 +374,12 @@ export function Lesson({ id }: { id: string }) {
           transition={{ duration: 0.25 }}
         >
           {finished ? (
-            <LessonDone
+            <WellDone
+              id={id}
               stars={starsFor(mistakes)}
               missed={missed}
               color={color}
-              nextId={nextLessonId(id)}
+              next={nextLessonId(id) ? `/lesson/${nextLessonId(id)}` : undefined}
               onAgain={() => {
                 setAttempt((a) => a + 1)
                 setIndex(0)
@@ -417,109 +422,4 @@ function LessonNote({ lesson, color, onClose }: { lesson: LessonData; color: str
 function nextLessonId(id: string): string | undefined {
   const i = pathway.indexOf(id)
   return i >= 0 ? pathway[i + 1] : undefined
-}
-
-function LessonDone({
-  stars,
-  missed,
-  color,
-  nextId,
-  onAgain,
-  onBack,
-}: {
-  stars: number
-  missed: string[]
-  color: string
-  nextId?: string
-  onAgain: () => void
-  onBack: () => void
-}) {
-  const { say } = useVoice()
-  useEffect(() => {
-    sfx.cheer()
-    say(prompt('well-done'))
-  }, [])
-  // Keep the list short enough to fit on a phone: a few words or sounds, or a couple of sentences.
-  const sentences = missed.filter((m) => m.startsWith('sentence:')).slice(0, window.innerHeight < 700 ? 1 : 2)
-  const shown = [...missed.filter((m) => !m.startsWith('sentence:')).slice(0, sentences.length ? 2 : window.innerHeight < 700 ? 4 : 6), ...sentences]
-
-  return (
-    <div className="activity done">
-      <Confetti pieces={70} />
-      <div className="done-hero">
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 180, damping: 10 }}>
-          <Pip mood={missed.length ? 'proud' : 'cheer'} size={Math.min(fit(170, 0.22), Math.round(window.innerWidth * 0.3))} />
-        </motion.div>
-        <div className="done-words">
-          <h2 className="done-title">{stars === 3 ? 'Amazing!' : stars === 2 ? 'Great work!' : 'You did it!'}</h2>
-          <div className="done-stars">
-            {[0, 1, 2].map((i) => (
-              <motion.span
-                key={i}
-                initial={{ scale: 0, rotate: -40 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ delay: 0.35 + i * 0.18, type: 'spring', stiffness: 260, damping: 12 }}
-              >
-                <Stars count={i < stars ? 1 : 0} max={1} size={fit(56, 0.075)} />
-              </motion.span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {shown.length ? (
-        <motion.section className="reflect" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8 }}>
-          <h3>You are getting stronger at these. Tap one to hear it again.</h3>
-          <div className="reflect-list">
-            {shown.map((key) => (
-              <PracticeChip key={key} subject={key} color={color} />
-            ))}
-          </div>
-        </motion.section>
-      ) : (
-        <motion.p className="reflect-clean" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8 }}>
-          {Icon.check} Everything right the first time!
-        </motion.p>
-      )}
-
-      <div className="done-actions">
-        <RoundButton label="Back to the map" onClick={onBack}>
-          <span style={{ color }}>{Icon.home}</span>
-        </RoundButton>
-        <RoundButton label="Play again" onClick={onAgain}>
-          <span style={{ color }}>{Icon.again}</span>
-        </RoundButton>
-        {nextId && (
-          <RoundButton label="Next lesson" color={color} onClick={() => go(`/lesson/${nextId}`)} pulse>
-            <span style={{ color: '#fff' }}>{Icon.next}</span>
-          </RoundButton>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** One thing to practise again on the well-done screen: tap it to hear it. */
-function PracticeChip({ subject, color }: { subject: string; color: string }) {
-  const { say } = useVoice()
-  const at = subject.indexOf(':')
-  const kind = subject.slice(0, at)
-  const text = subject.slice(at + 1)
-  const w = kind === 'word' ? wordByText(text) : undefined
-  const hear = () =>
-    kind === 'sound' ? say(sound(text)) : kind === 'word' ? say(wordClip(text)) : say(...text.replace(/[.?!]/g, '').split(' ').map((t) => wordClip(t)))
-  return (
-    <motion.button type="button" className={`reflect-chip reflect-${kind}`} whileTap={{ scale: 0.93, y: 2 }} onClick={hear} aria-label={`Hear ${text}`}>
-      {w && hasPicture(w) && <Picture word={w} size={44} />}
-      {kind === 'sound' ? (
-        <span className="reflect-sound" style={{ background: color }}>
-          {text}
-        </span>
-      ) : kind === 'word' ? (
-        <WordText text={text} size={26} />
-      ) : (
-        <span className="reflect-sentence">{text}</span>
-      )}
-    </motion.button>
-  )
 }

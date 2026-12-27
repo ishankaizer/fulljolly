@@ -1,13 +1,13 @@
 import { units, type Word } from './curriculum'
-import { soundLessons } from './course'
+import { allLessons, sentenceSlug, soundLessons } from './course'
 import { allSounds, shownPart } from './graphemes'
 import { promptLines } from './prompts'
-import { readerWords } from './books'
-import { allWords } from './vocab'
+import { books, readerWords } from './books'
+import { allWords, libraryWords } from './vocab'
 
 // Everything that can be recorded into the sound library, with the guidance shown to whoever is recording.
 
-export type ClipGroup = 'sounds' | 'rimes' | 'words' | 'prompts'
+export type ClipGroup = 'sounds' | 'rimes' | 'words' | 'prompts' | 'sentences'
 
 export interface RecordItem {
   /** Storage key, e.g. "sounds/sh". Matches the file layout under src/audio/. */
@@ -31,6 +31,7 @@ export const groupTitles: Record<ClipGroup, string> = {
   rimes: 'Word endings',
   words: 'Words',
   prompts: "Pip's instructions",
+  sentences: 'Sentences and stories',
 }
 
 const vowelHints: Record<string, string> = {
@@ -87,7 +88,19 @@ const keywordFor = (key: string): Word | undefined =>
 const wordMap = new Map<string, Word>()
 for (const w of allWords) wordMap.set(w.text, w)
 for (const l of soundLessons) if (l.keyword) wordMap.set(l.keyword.text, l.keyword)
+for (const w of libraryWords) wordMap.set(w.text, w)
 for (const t of readerWords) if (!wordMap.has(t)) wordMap.set(t, { text: t })
+
+/** Every sentence a child reads: in lessons, at the end of a word family, and in the stories. */
+export const allSentences: string[] = [
+  ...new Map(
+    [
+      ...units.flatMap((u) => u.families.map((f) => f.line)),
+      ...allLessons.flatMap((l) => (l.sentences ?? []).map((s) => s.text)),
+      ...books.flatMap((b) => b.pages.map((p) => p.sentence)),
+    ].map((t) => [sentenceSlug(t), t]),
+  ).values(),
+]
 
 export const recordItems: RecordItem[] = [
   ...allSounds.map(
@@ -130,6 +143,15 @@ export const recordItems: RecordItem[] = [
       group: 'prompts',
       name: text,
       hint: 'Say this warmly and slowly, as Pip would.',
+      maxMs: 10000,
+    }),
+  ),
+  ...allSentences.map(
+    (text): RecordItem => ({
+      key: `sentences/${sentenceSlug(text)}`,
+      group: 'sentences',
+      name: text,
+      hint: 'Read it slowly and happily, as you would from a story book.',
       maxMs: 10000,
     }),
   ),

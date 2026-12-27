@@ -23,6 +23,14 @@ export const fileFor = (emoji) =>
     .filter((h) => h !== 'fe0f')
     .join('-')
 
+const tones = [
+  ['\u{1F3FB}', 'light'],
+  ['\u{1F3FC}', 'medium-light'],
+  ['\u{1F3FD}', 'medium'],
+  ['\u{1F3FE}', 'medium-dark'],
+  ['\u{1F3FF}', 'dark'],
+]
+
 const slug = (name) =>
   name
     .toLowerCase()
@@ -52,8 +60,12 @@ rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 const missing = []
 for (const emoji of [...used].sort()) {
-  const info = names[emoji] ?? names[emoji + '️'] ?? names[emoji.replace(/️/g, '')]
-  const key = info && (alias[slug(info.name)] ?? slug(info.name))
+  // A skin-tone picture is the plain one's name with the tone on the end.
+  const tone = tones.find(([mark]) => emoji.includes(mark))
+  const plain = tone ? emoji.replace(tone[0], '') : emoji
+  const info = names[plain] ?? names[plain + '️'] ?? names[plain.replace(/️/g, '')]
+  const base = info && (alias[slug(info.name)] ?? slug(info.name))
+  const key = base && (tone ? `${base}-${tone[1]}` : base)
   const icon = key && set.icons[key]
   if (!icon) {
     missing.push(`${emoji} (${info?.name ?? 'unknown'})`)

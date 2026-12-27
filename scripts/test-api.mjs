@@ -46,6 +46,8 @@ assert.equal(await status(V.publish(req('POST', 'key=sounds/sh', { pass: PASS, b
 assert.equal(await status(V.publish(req('POST', 'key=words/yo-yo', { pass: PASS, body: wav() }), store, PASS)), 200)
 assert.equal(await status(V.publish(req('POST', 'key=prompts/well-done', { pass: PASS, body: wav() }), store, PASS)), 200)
 assert.ok(files.has('voice/sounds/sh.wav') && files.has('voice/words/yo-yo.wav')); ok('good recordings are stored under voice/')
+assert.equal(await status(V.publish(req('POST', 'key=sentences/the-cat-sat-on-a-mat', { pass: PASS, body: wav() }), store, PASS)), 200)
+assert.ok(files.delete('voice/sentences/the-cat-sat-on-a-mat.wav')); ok('a whole sentence can be published')
 
 const list1 = await (await V.listClips(store)).json()
 assert.deepEqual(Object.keys(list1.clips).sort(), ['prompts/well-done', 'sounds/sh', 'words/yo-yo']); ok('the list names every key, without the folder or .wav')

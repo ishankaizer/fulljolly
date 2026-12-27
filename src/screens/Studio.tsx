@@ -17,7 +17,7 @@ import { play as playClip, word as wordClip } from '../lib/audio'
 import { go } from '../lib/router'
 import { Icon, Picture, RoundButton, StaticTile, WordText } from '../components/ui'
 
-const groups: ClipGroup[] = ['sounds', 'rimes', 'words', 'prompts']
+const groups: ClipGroup[] = ['sounds', 'rimes', 'words', 'prompts', 'sentences']
 
 /** Sound library for grown-ups: record every letter sound and combination, then endings, words and instructions. */
 export function Studio() {
@@ -133,7 +133,7 @@ export function Studio() {
       <main className="panel-stack">
         <section className="panel">
           <h2>
-            Letter sounds: {soundsDone} of {soundItems.length} recorded
+            Letter sounds in your voice: {soundsDone} of {soundItems.length}
           </h2>
           <p>
             You will be asked for each sound in turn: the 26 letters, then the letter combinations such as sh, ai and oo.
@@ -156,9 +156,9 @@ export function Studio() {
 
         <section className="panel">
           <h2>
-            Everything else: {done - soundsDone} of {recordItems.length - soundItems.length} recorded
+            Everything else in your voice: {done - soundsDone} of {recordItems.length - soundItems.length}
           </h2>
-          <p>Word endings, words, and Pip's instructions. These can wait until the sounds are done.</p>
+          <p>Word endings, words, Pip's instructions and whole sentences. These already have a voice, so record only the ones you want to say yourself. Another way: open any lesson in teacher mode and tap the microphone button to record what you just heard.</p>
           <button
             type="button"
             className="text-btn"
@@ -250,7 +250,7 @@ export function Studio() {
                   <button
                     key={i.key}
                     type="button"
-                    className={`studio-chip ${hasUserClip(i.key) ? 'studio-chip-done' : ''} ${g === 'prompts' ? 'studio-chip-wide' : ''}`}
+                    className={`studio-chip ${hasUserClip(i.key) ? 'studio-chip-done' : ''} ${g === 'prompts' || g === 'sentences' ? 'studio-chip-wide' : ''}`}
                     onClick={() => setCurrent(i)}
                   >
                     {hasUserClip(i.key) && <span className="chip-check" aria-hidden>{Icon.check}</span>}
@@ -301,7 +301,8 @@ export function Studio() {
 
 type Phase = 'ready' | 'recording' | 'working' | 'review'
 
-function Recorder({ item, onClose, onSaved }: { item: RecordItem; onClose: () => void; onSaved: () => void }) {
+/** Records one clip: say it, listen back, keep it or try again. Also used on top of a lesson (RecordDock). */
+export function Recorder({ item, onClose, onSaved }: { item: RecordItem; onClose: () => void; onSaved: () => void }) {
   const [phase, setPhase] = useState<Phase>('ready')
   const [error, setError] = useState('')
   const [level, setLevel] = useState(0)
@@ -445,7 +446,7 @@ function Recorder({ item, onClose, onSaved }: { item: RecordItem; onClose: () =>
                 <WordText text={item.word.text} size={56} />
               </>
             )}
-            {item.group === 'prompts' && <p className="rec-quote">“{label}”</p>}
+            {(item.group === 'prompts' || item.group === 'sentences') && <p className="rec-quote">“{label}”</p>}
           </div>
           <p className="rec-hint">{item.hint}</p>
 

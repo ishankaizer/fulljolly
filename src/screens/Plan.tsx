@@ -6,7 +6,7 @@ import { Icon, RoundButton } from '../components/ui'
 
 const how: [string, string][] = [
   ['Sound lessons', 'Hear the sound with a keyword, trace the letters, pick the letter that makes a sound (three times), blend a card of words by touching a dot under each sound, build two words from tiles, match two pictures, then find two words by ear.'],
-  ['Three-letter families', 'Meet the ending, trace the vowel, slide to blend every word, build the first sound of four words, match four pictures.'],
+  ['Three-letter families', 'Meet the ending, trace the vowel, slide to blend every word, build the first sound of four words, match four pictures, then read and build a story line made of those words.'],
   ['Four-letter words', 'Hear two letters that keep both their sounds, blend a card of words, build three from tiles, match two pictures, find two words by ear.'],
   ['Tricky words', 'See and hear each word, find it by ear, then build short sentences that use it.'],
   ['Sentences', 'Read four sentences (every word can be touched), match three to their pictures, then build all four in order.'],
@@ -14,7 +14,7 @@ const how: [string, string][] = [
 
 function describe(id: string): { name: string; detail: string } {
   const fam = findFamily(id)
-  if (fam) return { name: `${fam.unit.vowel}  -${fam.family.rime}`, detail: fam.family.words.map((w) => w.text).join(', ') }
+  if (fam) return { name: `${fam.unit.vowel}  -${fam.family.rime}`, detail: `${fam.family.words.map((w) => w.text).join(', ')}  ·  ${fam.family.line}` }
   if (id === 'swap') return { name: 'Swap the middle sound', detail: 'cat, cot, cut · hat, hit, hot, hut · pan, pen, pin · bag, big, bug · pet, pot · bed, bud' }
   const found = findLesson(id)!.lesson
   return { name: found.kind === 'sound' ? `/${found.label}/${found.caption ? ` (${found.caption})` : ''}` : found.label, detail: detail(found) }

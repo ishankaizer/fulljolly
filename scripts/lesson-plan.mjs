@@ -20,7 +20,7 @@ out()
 out('| Lesson | What the child does |')
 out('|---|---|')
 out('| Sound | Hear the sound with a keyword, trace the letters, pick the letter that makes a sound (x3), blend a card of words by touching a dot under each sound, build two words from tiles, match two pictures, find two words by ear |')
-out('| Three-letter family | Meet the ending, trace the vowel, slide to blend every word, build the first sound of four words, match four pictures |')
+out('| Three-letter family | Meet the ending, trace the vowel, slide to blend every word, build the first sound of four words, match four pictures, then read and build a story line made of those words |')
 out('| Four-letter words | Hear two letters that keep both their sounds, blend a card of words, build three from tiles, match two pictures, find two words by ear |')
 out('| Tricky words | See and hear each word, find it by ear, build short sentences that use it |')
 out('| Sentences | Read four sentences, match three to pictures, build all four in order |')
@@ -44,7 +44,7 @@ C.stages.forEach((stage, i) => {
     n++
     const fam = C.findFamily?.(id)
     if (fam) {
-      out(`${n}. **${fam.unit.vowel} -${fam.family.rime}**: ${fam.family.words.map((w) => w.text).join(', ')}`)
+      out(`${n}. **${fam.unit.vowel} -${fam.family.rime}**: ${fam.family.words.map((w) => w.text).join(', ')}. Story line: ${fam.family.line}`)
       continue
     }
     if (id === 'swap') {
@@ -65,6 +65,21 @@ C.stages.forEach((stage, i) => {
   }
   out()
 })
+
+out('## Stories')
+out()
+out('Short books with pictures. Words light up as they are read, and any word can be touched to hear it.')
+out()
+for (const b of C.books) {
+  out(`- **${b.title}**: ${b.pages.map((p) => p.text).join(' ')}`)
+}
+out()
+out('## Tests')
+out()
+out('Ten questions each, new every time, marked by the app. The same tests print as papers from the teacher desk (Print).')
+out()
+out(C.quizzes.map((q) => q.title).join(', ') + '.')
+out()
 
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/LESSON_PLAN.md', lines.join('\n') + '\n')

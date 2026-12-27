@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
+import { alphabet } from '../data/alphabet'
+import { familyId, units } from '../data/curriculum'
+import { quizzes } from '../data/quizzes'
 import { groupTitles, recordItems, type ClipGroup } from '../data/recordingList'
-import { englishVoices, hasRecordedKey, play, sound, word } from '../lib/audio'
+import { englishVoices, hasRecordedKey, play, sentence, sound, word } from '../lib/audio'
 import { go } from '../lib/router'
 import {
   addProfile,
@@ -18,24 +21,26 @@ import {
   type Profile,
   type Settings,
 } from '../lib/settings'
+import { dayStreak } from '../lib/rewards'
 import { allPages, describe, progressSummary, sections } from '../lib/routes'
 import { whatsappLink, workLink } from '../lib/teacher'
 import { wordByText } from '../data/vocab'
 import { Icon, Picture, RoundButton, WordText, hasPicture } from '../components/ui'
 import { Pic } from '../components/Pic'
 
-type Tab = 'class' | 'work' | 'voice' | 'setup'
+type Tab = 'class' | 'work' | 'print' | 'voice' | 'setup'
 const tabs: { id: Tab; label: string }[] = [
   { id: 'class', label: 'Class' },
   { id: 'work', label: 'Class work' },
+  { id: 'print', label: 'Print' },
   { id: 'voice', label: 'Sounds and voice' },
   { id: 'setup', label: 'Setup' },
 ]
-const groupsInOrder: ClipGroup[] = ['sounds', 'rimes', 'words', 'prompts']
+const groupsInOrder: ClipGroup[] = ['sounds', 'rimes', 'words', 'prompts', 'sentences']
 
 /** The teacher's desk: the class and how each child is getting on, class-work links, voice and recordings. */
-export function Teacher() {
-  const [tab, setTab] = useState<Tab>('class')
+export function Teacher({ start }: { start?: string }) {
+  const [tab, setTab] = useState<Tab>(tabs.find((t) => t.id === start)?.id ?? 'class')
   return (
     <div className="screen grown-ups">
       <header className="lesson-top">
@@ -54,6 +59,7 @@ export function Teacher() {
       <main className="panel-stack">
         {tab === 'class' && <ClassTab />}
         {tab === 'work' && <WorkTab />}
+        {tab === 'print' && <PrintTab />}
         {tab === 'voice' && <VoiceTab />}
         {tab === 'setup' && <SetupTab />}
       </main>
@@ -113,6 +119,7 @@ function ChildCard({ profile: p, open, onToggle, rerender, canRemove }: { profil
   const stars = progressFor(p.id)
   const total = Object.values(stars).reduce((a, b) => a + b, 0)
   const practice = Object.entries(practiceFor(p.id)).sort((a, b) => b[1] - a[1])
+  const streak = dayStreak(p.id)
   const summary = progressSummary(stars)
   const done = summary.reduce((a, s) => a + s.done, 0)
   const all = summary.reduce((a, s) => a + s.total, 0)
@@ -126,7 +133,7 @@ function ChildCard({ profile: p, open, onToggle, rerender, canRemove }: { profil
         <span className="child-name">
           {p.name}
           <small>
-            {done} of {all} done · {practice.length ? `${practice.length} to practise` : 'nothing to practise'}
+            {done} of {all} done · {streak ? `${streak} day${streak === 1 ? '' : 's'} in a row · ` : ''}{practice.length ? `${practice.length} to practise` : 'nothing to practise'}
           </small>
         </span>
         <span className="child-stars">
@@ -226,7 +233,7 @@ function PracticeItem({ subject, count }: { subject: string; count: number }) {
   const kind = subject.slice(0, at)
   const text = subject.slice(at + 1)
   const w = kind === 'word' ? wordByText(text) : undefined
-  const hear = () => (kind === 'sound' ? play(sound(text)) : kind === 'word' ? play(word(text)) : play(...text.replace(/[.?!]/g, '').split(' ').map((t) => word(t))))
+  const hear = () => (kind === 'sound' ? play(sound(text)) : kind === 'word' ? play(word(text)) : play(sentence(text)))
   return (
     <button type="button" className="practice-item" onClick={hear} aria-label={`Hear ${text}`}>
       {w && hasPicture(w) && <Picture word={w} size={36} />}
@@ -314,6 +321,59 @@ function WorkTab() {
   )
 }
 
+// ---------- Print ----------
+
+function PrintTab() {
+  const [letters, setLetters] = useState('')
+  const chip = (route: string, label: string) => (
+    <button key={route} type="button" className="studio-chip" onClick={() => go(`/print/${route}`)}>
+      {label}
+    </button>
+  )
+  return (
+    <>
+      <section className="panel">
+        <h2>Worksheets and test papers</h2>
+        <p>Pick a sheet, look it over, then print it or save it as a PDF to send to the class. Each fits on A4 paper.</p>
+      </section>
+      <section className="panel">
+        <h2>Tracing a letter</h2>
+        <div className="studio-chips">{alphabet.map((p) => chip(`letter/${p.letter}`, `${p.letter.toUpperCase()}${p.letter}`))}</div>
+      </section>
+      <section className="panel">
+        <h2>Tracing any words</h2>
+        <p>A child's name, or words from today's lesson.</p>
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const words = letters.replace(/[^a-z ]/gi, '').trim().split(/\s+/).slice(0, 6).join('-')
+            if (words) go(`/print/words/${words}`)
+          }}
+        >
+          <input className="profile-name" value={letters} maxLength={50} onChange={(e) => setLetters(e.target.value)} aria-label="Words to trace" placeholder="Meera, cat, hat" />
+          <button type="submit" className="text-btn">
+            {Icon.print} Make the sheet
+          </button>
+        </form>
+      </section>
+      <section className="panel">
+        <h2>Word families</h2>
+        <div className="studio-chips">{units.flatMap((u) => u.families.map((f) => chip(`family/${familyId(u.vowel, f.rime)}`, `-${f.rime}`)))}</div>
+      </section>
+      <section className="panel">
+        <h2>Test papers</h2>
+        <p>Ten fresh questions every time, with an answer sheet for you.</p>
+        <div className="studio-chips">{quizzes.map((q) => chip(`test/${q.id}`, q.title))}</div>
+      </section>
+      <section className="panel">
+        <h2>Certificates</h2>
+        <div className="studio-chips">{getProfiles().map((p) => chip(`certificate/${p.id}`, p.name))}</div>
+      </section>
+    </>
+  )
+}
+
 // ---------- Sounds and voice ----------
 
 function VoiceTab() {
@@ -348,8 +408,8 @@ function VoiceTab() {
         })}
       </section>
       <section className="panel">
-        <h2>Voice for everything else</h2>
-        <p>Sounds and words without a recording are spoken by the device's own voice. Pick the one closest to how you teach.</p>
+        <h2>Back-up voice and effects</h2>
+        <p>Everything in the app has a recorded voice. If one ever fails to load, the device's own voice speaks instead. Pick the one closest to how you teach.</p>
         <label className="field">
           <span>Voice</span>
           <select value={settings.voiceURI} onChange={(e) => update({ voiceURI: e.target.value })}>
@@ -368,6 +428,10 @@ function VoiceTab() {
         <label className="field field-row">
           <input type="checkbox" checked={settings.effects} onChange={(e) => update({ effects: e.target.checked })} />
           <span>Play sound effects (taps, cheers)</span>
+        </label>
+        <label className="field field-row">
+          <input type="checkbox" checked={settings.music} onChange={(e) => update({ music: e.target.checked })} />
+          <span>Play quiet music on the main screens (lessons are always silent)</span>
         </label>
         <button type="button" className="text-btn" onClick={() => play(sound('c'), sound('a'), sound('t'), word('cat'))}>
           {Icon.play} Test: c-a-t, cat

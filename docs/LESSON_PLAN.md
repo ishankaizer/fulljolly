@@ -11,7 +11,7 @@ every few lessons to revisit.
 | Lesson | What the child does |
 |---|---|
 | Sound | Hear the sound with a keyword, trace the letters, pick the letter that makes a sound (x3), blend a card of words by touching a dot under each sound, build two words from tiles, match two pictures, find two words by ear |
-| Three-letter family | Meet the ending, trace the vowel, slide to blend every word, build the first sound of four words, match four pictures |
+| Three-letter family | Meet the ending, trace the vowel, slide to blend every word, build the first sound of four words, match four pictures, then read and build a story line made of those words |
 | Four-letter words | Hear two letters that keep both their sounds, blend a card of words, build three from tiles, match two pictures, find two words by ear |
 | Tricky words | See and hear each word, find it by ear, build short sentences that use it |
 | Sentences | Read four sentences, match three to pictures, build all four in order |
@@ -29,7 +29,7 @@ them (animated, with the stroke order), tracing, the sound, and words that start
 - **Ff**: fish, fan, frog, fox, fork
 - **Gg**: goat, girl, gift, grapes, guitar
 - **Hh**: hat, hen, horse, house, hand
-- **Ii**: insect, ink, iguana, infant
+- **Ii**: insect, igloo, ink, iguana, infant
 - **Jj**: jam, jet, jug, jeep, juice
 - **Kk**: kite, key, king, kangaroo, koala
 - **Ll**: lion, leaf, lemon, lamp, leg
@@ -37,11 +37,11 @@ them (animated, with the stroke order), tracing, the sound, and words that start
 - **Nn**: net, nut, nap, nose, nine
 - **Oo**: octopus, ox, orange, otter
 - **Pp**: penguin, pig, pen, pot, pear
-- **Qq**: queen, quiz
+- **Qq**: queen, quilt, quack, quiz
 - **Rr**: rainbow, rat, rabbit, ring, robot
 - **Ss**: snake, sun, sock, star, sandwich
 - **Tt**: tennis, tiger, tent, tree, tap
-- **Uu**: umbrella, unicorn
+- **Uu**: umbrella, up, under
 - **Vv**: van, vest, violin, volcano
 - **Ww**: web, watch, watermelon, wolf
 - **Xx**: box, fox, six (x is usually at the end of a word)
@@ -81,27 +81,27 @@ them (animated, with the stroke order), tracing, the sound, and words that start
 
 **Goal:** Reads and builds words in every vowel family: cat, hen, pig, dog, bug.
 
-25. **a -at**: bat, cat, fat, hat, mat, pat, rat, sat, vat
-26. **a -am**: ham, jam, mam, ram, yam
-27. **a -an**: can, fan, man, pan, ran, van
-28. **a -ap**: cap, map, nap, tap
-29. **a -ad**: dad, sad, mad, pad
-30. **a -ag**: bag, tag, wag
-31. **e -et**: jet, net, pet, vet, wet
-32. **e -en**: hen, pen, ten, men
-33. **e -ed**: bed, red, fed
-34. **e -eg**: leg, peg, beg
-35. **i -it**: kit, hit, fit
-36. **i -in**: bin, pin, win, fin
-37. **i -ip**: lip, zip, sip
-38. **i -ig**: pig, dig, fig, big
-39. **o -ot**: cot, dot, hot, pot
-40. **o -op**: hop, mop, top, pop
-41. **o -og**: dog, fog, log, hog
-42. **u -ut**: cut, hut, nut
-43. **u -un**: bun, sun, fun
-44. **u -ug**: bug, hug, jug, mug
-45. **u -um**: gum, hum, sum
+25. **a -at**: bat, cat, fat, hat, mat, pat, rat, sat, vat. Story line: The cat sat on a mat.
+26. **a -am**: ham, jam, mam, ram, yam. Story line: The ram has jam.
+27. **a -an**: can, fan, man, pan, ran, van. Story line: The man has a van.
+28. **a -ap**: cap, map, nap, tap. Story line: The cap is on the tap.
+29. **a -ad**: dad, sad, mad, pad. Story line: Dad is not mad.
+30. **a -ag**: bag, tag, wag. Story line: The bag has a tag.
+31. **e -et**: jet, net, pet, vet, wet. Story line: The pet is in the net.
+32. **e -en**: hen, pen, ten, men. Story line: The hen has a pen.
+33. **e -ed**: bed, red, fed. Story line: The bed is red.
+34. **e -eg**: leg, peg, beg. Story line: The peg is on the leg.
+35. **i -it**: kit, hit, fit. Story line: The kit can fit.
+36. **i -in**: bin, pin, win, fin. Story line: The pin is in the bin.
+37. **i -ip**: lip, zip, sip. Story line: The zip is on the lip!
+38. **i -ig**: pig, dig, fig, big. Story line: The big pig can dig.
+39. **o -ot**: cot, dot, hot, pot. Story line: The pot is hot.
+40. **o -op**: hop, mop, top, pop. Story line: The mop can hop.
+41. **o -og**: dog, fog, log, hog. Story line: The dog sat on a log.
+42. **u -ut**: cut, hut, nut. Story line: The nut is in the hut.
+43. **u -un**: bun, sun, fun. Story line: It is fun in the sun.
+44. **u -ug**: bug, hug, jug, mug. Story line: The bug is in the mug.
+45. **u -um**: gum, hum, sum. Story line: I hum and hum.
 
 ## Stage 3: First sentences
 
@@ -196,4 +196,27 @@ them (animated, with the stroke order), tracing, the sound, and words that start
 **Goal:** Plays with the vowel in the middle of a word: cat, cot, cut.
 
 81. **Swap the middle sound**: cat / cot / cut, hat / hit / hot / hut, pan / pen / pin, bag / big / bug
+
+## Stories
+
+Short books with pictures. Words light up as they are read, and any word can be touched to hear it.
+
+- **The Cat Sat**:      
+- **Ben and the Hen**:      
+- **The Big Pig**:      
+- **The Hot Dog**:      
+- **Bug in a Mug**:      
+- **My Flat Hat**:      
+- **The Fish Shop**:      
+- **Stop, Frog!**:      
+- **Rain on the Train**:      
+- **The Goat in a Boat**:      
+- **The Cow in the Car**:      
+- **Good Night**:      
+
+## Tests
+
+Ten questions each, new every time, marked by the app. The same tests print as papers from the teacher desk (Print).
+
+Letters A to M, Letters N to Z, Two letters, one sound, Vowel teams, Short a words, Short e words, Short i words, Short o words, Short u words, Four-letter words, Tricky words, Read a sentence.
 

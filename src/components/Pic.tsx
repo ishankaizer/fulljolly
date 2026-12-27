@@ -13,11 +13,11 @@ export const picUrl = (emoji: string) => `/pics/${fileFor(emoji)}.svg`
  * One illustration from the bundled picture set, so every device shows the same drawing.
  * If the file ever fails to load, the device's own emoji is shown instead: a picture is never blank.
  */
-export function Pic({ e, size, className = '' }: { e: string; size: number; className?: string }) {
+export function Pic({ e, size, className = '' }: { e: string; size: number | string; className?: string }) {
   const [failed, setFailed] = useState(false)
   if (failed)
     return (
-      <span className={className} style={{ fontSize: size * 0.86, lineHeight: 1 }} aria-hidden>
+      <span className={className} style={{ fontSize: typeof size === 'number' ? size * 0.86 : '1em', lineHeight: 1 }} aria-hidden>
         {e}
       </span>
     )

@@ -8,6 +8,8 @@ const api = { '/api': 'http://localhost:4180' }
 export default defineConfig({
   server: { proxy: api },
   preview: { proxy: api },
+  // Short sounds stay files instead of being written into the code, which would make the app slow to open.
+  build: { assetsInlineLimit: (file) => (file.endsWith('.mp3') ? false : undefined) },
   plugins: [
     react(),
     VitePWA({

@@ -2,8 +2,8 @@ import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import type { Sentence } from '../data/course'
 import { wordByText } from '../data/vocab'
-import { pause, prompt, sfx, word } from '../lib/audio'
-import { sentenceClips, sentenceTokens } from '../lib/sentences'
+import { pause, prompt, sfx, word, sentence as sentenceClip } from '../lib/audio'
+import { sentenceTokens } from '../lib/sentences'
 import { useVoice } from '../lib/useVoice'
 import { Confetti, Footer, Icon, Picture, RoundButton, fit, shuffle } from '../components/ui'
 
@@ -28,10 +28,10 @@ export function SentenceBuild({
   const done = placed.length === tokens.length
   const pics = sentence.pics.map((t) => wordByText(t)).filter(Boolean)
 
-  const hear = () => say(...sentenceClips(sentence.text))
+  const hear = () => say(sentenceClip(sentence.text))
   useEffect(() => {
-    if (intro) say(prompt('sentence-build-intro'), pause(200), ...sentenceClips(sentence.text))
-    else say(pause(250), ...sentenceClips(sentence.text))
+    if (intro) say(prompt('sentence-build-intro'), pause(200), sentenceClip(sentence.text))
+    else say(pause(250), sentenceClip(sentence.text))
   }, [sentence.text])
 
   const tap = (t: { id: number; key: string }) => {
@@ -41,7 +41,7 @@ export function SentenceBuild({
       setPlaced(next)
       if (next.length === tokens.length) {
         sfx.right()
-        say(pause(200), ...sentenceClips(sentence.text))
+        say(pause(200), sentenceClip(sentence.text))
       } else say(word(t.key))
     } else {
       setWrong(t.id)
