@@ -19,6 +19,9 @@ const files = import.meta.glob('../audio/**/*.{mp3,m4a,wav,ogg}', {
   import: 'default',
 }) as Record<string, string>
 
+/** Every sound file that comes with the app, so they can be saved for use without the internet. */
+export const bundledSoundUrls = Object.values(files)
+
 const recordings = new Map<string, string>()
 for (const [path, url] of Object.entries(files)) {
   const m = path.match(/audio\/(\w+)\/([^/]+)\.\w+$/)

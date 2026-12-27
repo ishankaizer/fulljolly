@@ -25,8 +25,12 @@ Commit messages describe the change in plain words, with the attribution lines t
   to the device's emoji if a file fails to load.
 - **Emoji must be Emoji 13 or older** (older tablets cannot show newer ones), and **no two words may share a picture**.
   `check:course` enforces both.
-- **A new version only shows after the old cached copy is replaced.** The app is a PWA; it now checks for updates on
-  launch and every hour. If the owner says it "looks the same", check Vercel's deployment first, then the cache.
+- **A tablet must never sit on an old version.** Until 27 Dec 2026 a new version waited until every tab with the app was
+  closed, and it also held every sound, so the owner saw the old app after a big release. Now `vite.config.ts` turns on
+  `skipWaiting`/`clientsClaim`, the service worker holds only the app itself, opening the app asks the server first, and
+  `src/lib/offline.ts` saves sounds and pictures afterwards. It reloads at launch or between lessons, never in the
+  middle of one. After touching any of this, test a returning visit: open the previous build, swap in the new one on the
+  same address, open it again. If the owner says it "looks the same", check what the live site serves AND this.
 
 ## Branding
 

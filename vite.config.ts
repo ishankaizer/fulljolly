@@ -17,10 +17,44 @@ export default defineConfig({
       injectRegister: false, // registered by hand in main.tsx so it can check for updates
       includeAssets: ['icon.svg', 'brand/*.png'],
       workbox: {
-        // The voice library's server functions must always reach the server.
-        navigateFallbackDenylist: [/^\/api\//],
-        // Cache the app shell, fonts and every recorded sound so lessons work offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,m4a,ogg,wav}'],
+        // Said out loud because the plugin does not add them by itself: without them a new version sits waiting until
+        // every tab with the app is closed, and a tablet can show an old one for days.
+        skipWaiting: true,
+        clientsClaim: true,
+        // Only the app itself, so a new version is in place within seconds. Sounds and pictures are saved afterwards by
+        // src/lib/offline.ts. Adding them here made every tablet show the old app for minutes after each update.
+        globPatterns: ['**/*.{js,css,html,woff2}', 'icon.svg', 'brand/*.png'],
+        // Opening the app always asks the server for the newest page. The saved copy is for when there is no internet.
+        directoryIndex: null,
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/api/'),
+            // Copied into the service worker as text, so it can only use what is written inside it.
+            handler: async ({ request }) => {
+              const saved = () => caches.match('/index.html', { ignoreSearch: true })
+              const network = fetch(request)
+              const slow = new Promise<undefined>((done) => setTimeout(done, 4000))
+              try {
+                const page = await Promise.race([network, slow])
+                if (page?.ok) return page
+              } catch {
+                // no internet
+              }
+              return (await saved()) ?? network
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.(mp3|m4a|ogg|wav)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'media' },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/pics/') && url.pathname.endsWith('.svg'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'media' },
+          },
+        ],
       },
       manifest: {
         name: 'Learning Circle',
